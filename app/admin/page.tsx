@@ -116,6 +116,60 @@ export default function AdminDashboardPage() {
     }
   };
 
+  useEffect(() => {
+    const channel = supabase
+      .channel("admin-realtime-orders")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        (payload) => {
+          const newRecord = payload.new as any;
+          const oldRecord = payload.old as any;
+          const customerName =
+            newRecord?.customer_name || newRecord?.client_name || "A customer";
+          const orderCode =
+            newRecord?.tracking_code || newRecord?.order_code || newRecord?.id;
+
+          if (payload.eventType === "INSERT") {
+            // New Order Alert
+            const newNotif: NotificationItem = {
+              id: Date.now(),
+              type: "info",
+              title: `New Order received from ${customerName}`,
+              time: "Just now",
+              read: false,
+            };
+            setNotifications((prev) => [newNotif, ...prev]);
+          } else if (payload.eventType === "UPDATE") {
+            // Check if status specifically changed
+            if (
+              oldRecord?.status &&
+              newRecord?.status &&
+              oldRecord.status !== newRecord.status
+            ) {
+              const notifType =
+                newRecord.status.toLowerCase() === "ready"
+                  ? "success"
+                  : "warning";
+              const updateNotif: NotificationItem = {
+                id: Date.now(),
+                type: notifType,
+                title: `${customerName}'s order changed from ${oldRecord.status} to ${newRecord.status}`,
+                time: "Just now",
+                read: false,
+              };
+              setNotifications((prev) => [updateNotif, ...prev]);
+            }
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#FDF0F3] text-gray-800 font-sans flex flex-col md:flex-row">
       <Sidebar />

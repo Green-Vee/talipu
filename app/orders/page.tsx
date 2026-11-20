@@ -82,12 +82,12 @@ export default function AdminOrdersPage() {
   const handleStatusChange = async (orderId: string, newStatus: string) => {
     // 1. Update local orders list
     setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)),
     );
 
     // 2. Update selected modal view if active
     setSelectedOrder((prev) =>
-      prev && prev.id === orderId ? { ...prev, status: newStatus } : prev
+      prev && prev.id === orderId ? { ...prev, status: newStatus } : prev,
     );
 
     // 3. Sync to Supabase database
@@ -117,10 +117,10 @@ export default function AdminOrdersPage() {
   // Calculate quick metrics
   const totalCount = orders.length;
   const pendingCount = orders.filter((o) =>
-    ["pending", "confirmed", "baking"].includes(o.status?.toLowerCase())
+    ["pending", "confirmed", "baking"].includes(o.status?.toLowerCase()),
   ).length;
   const readyCount = orders.filter((o) =>
-    ["ready", "delivered"].includes(o.status?.toLowerCase())
+    ["ready", "delivered"].includes(o.status?.toLowerCase()),
   ).length;
 
   const getStatusBadgeColor = (status: string) => {
@@ -155,7 +155,6 @@ export default function AdminOrdersPage() {
 
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-7xl mx-auto w-full space-y-6">
-            
             {/* Header Title & Refresh Button */}
             <div className="flex items-center justify-between">
               <div>
@@ -163,7 +162,8 @@ export default function AdminOrdersPage() {
                   Customer Orders
                 </h1>
                 <p className="text-xs text-gray-500 mt-1">
-                  Manage incoming cake orders, inspect custom requirements, and update live tracking statuses
+                  Manage incoming cake orders, inspect custom requirements, and
+                  update live tracking statuses
                 </p>
               </div>
 
@@ -172,7 +172,10 @@ export default function AdminOrdersPage() {
                 disabled={loading}
                 className="flex items-center gap-2 bg-white border border-pink-100 hover:bg-pink-50 text-gray-700 text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition"
               >
-                <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+                <RefreshCw
+                  size={14}
+                  className={loading ? "animate-spin" : ""}
+                />
                 {loading ? "Refreshing..." : "Refresh Orders"}
               </button>
             </div>
@@ -181,7 +184,9 @@ export default function AdminOrdersPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-pink-100 shadow-sm flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 font-medium">Total Orders</p>
+                  <p className="text-xs text-gray-500 font-medium">
+                    Total Orders
+                  </p>
                   <p className="text-xl font-extrabold text-gray-900 mt-0.5">
                     {loading ? "..." : totalCount}
                   </p>
@@ -193,7 +198,9 @@ export default function AdminOrdersPage() {
 
               <div className="bg-white p-4 rounded-2xl border border-amber-100 shadow-sm flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 font-medium">Pending / Baking</p>
+                  <p className="text-xs text-gray-500 font-medium">
+                    Pending / Baking
+                  </p>
                   <p className="text-xl font-extrabold text-amber-700 mt-0.5">
                     {loading ? "..." : pendingCount}
                   </p>
@@ -205,7 +212,9 @@ export default function AdminOrdersPage() {
 
               <div className="bg-white p-4 rounded-2xl border border-emerald-100 shadow-sm flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 font-medium">Ready for Pickup / Delivery</p>
+                  <p className="text-xs text-gray-500 font-medium">
+                    Ready for Pickup / Delivery
+                  </p>
                   <p className="text-xl font-extrabold text-emerald-700 mt-0.5">
                     {loading ? "..." : readyCount}
                   </p>
@@ -275,7 +284,9 @@ export default function AdminOrdersPage() {
                             <span className="font-semibold text-gray-800">
                               {order.product_name}
                             </span>{" "}
-                            <span className="text-gray-400">({order.size})</span>
+                            <span className="text-gray-400">
+                              ({order.size})
+                            </span>
                           </td>
                           <td className="p-4 text-gray-600 font-medium">
                             {order.delivery_date}
@@ -290,11 +301,15 @@ export default function AdminOrdersPage() {
                                 handleStatusChange(order.id, e.target.value)
                               }
                               className={`border text-xs rounded-xl px-3 py-1.5 font-bold outline-none cursor-pointer transition ${getStatusBadgeColor(
-                                order.status
+                                order.status,
                               )}`}
                             >
                               {STATUSES.map((st) => (
-                                <option key={st} value={st} className="bg-white text-gray-800">
+                                <option
+                                  key={st}
+                                  value={st}
+                                  className="bg-white text-gray-800"
+                                >
                                   {st}
                                 </option>
                               ))}
@@ -316,7 +331,6 @@ export default function AdminOrdersPage() {
                 </div>
               )}
             </div>
-
           </div>
         </div>
       </main>
@@ -325,7 +339,6 @@ export default function AdminOrdersPage() {
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex justify-center items-center p-4">
           <div className="bg-white max-w-lg w-full rounded-3xl p-6 space-y-6 shadow-2xl border border-pink-100">
-            
             {/* Modal Header */}
             <div className="flex justify-between items-start border-b border-gray-100 pb-4">
               <div>
@@ -335,7 +348,7 @@ export default function AdminOrdersPage() {
                   </span>
                   <span
                     className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${getStatusBadgeColor(
-                      selectedOrder.status
+                      selectedOrder.status,
                     )}`}
                   >
                     {selectedOrder.status}
@@ -356,7 +369,6 @@ export default function AdminOrdersPage() {
 
             {/* Order Specs Breakdown */}
             <div className="space-y-4 text-xs">
-              
               {/* Customer Info Card */}
               <div className="bg-pink-50/50 p-4 rounded-2xl border border-pink-100 space-y-2">
                 <div className="flex items-center gap-2 text-gray-900 font-bold">
@@ -431,7 +443,6 @@ export default function AdminOrdersPage() {
                   ))}
                 </div>
               </div>
-
             </div>
 
             {/* Modal Footer */}
@@ -444,7 +455,6 @@ export default function AdminOrdersPage() {
                 Close Details
               </button>
             </div>
-
           </div>
         </div>
       )}

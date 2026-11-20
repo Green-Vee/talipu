@@ -54,37 +54,40 @@ export default function OrderModal({
       const randomCode = Math.floor(1000 + Math.random() * 9000);
       const trackingCode = `BAKE-${randomCode}`;
 
-      // 2. Insert into Supabase and request returned record
-      const { data, error } = await supabase
-        .from("orders")
-        .insert([
-          {
-            tracking_code: trackingCode,
-            customer_name: customerName,
-            phone: phone,
-            delivery_date: deliveryDate,
-            product_name: product.name,
-            product_id: product.id,
-            size: size,
-            custom_message: customMessage,
-            price: product.price,
-            status: "Pending",
-          },
-        ])
-        .select(); // Request returned row to verify insertion
+      // 2. Prepare full payload matching all your form state
+      const orderPayload = {
+        tracking_code: trackingCode,
+        customer_name: customerName,
+        phone: phone,
+        delivery_date: deliveryDate,
+        product_name: product.name,
+        product_id: product.id,
+        size: size,
+        custom_message: customMessage || "",
+        price: product.price,
+      };
 
-      if (error) {
-        console.error("Supabase Insert Error:", error);
-        setErrorMessage(`Database Error: ${error.message}`);
+      // 3. Post to backend API route (handles Supabase insert + server WhatsApp auto-reply)
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderPayload),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error("Backend Insert Error:", result.error);
+        setErrorMessage(`Database Error: ${result.error}`);
         setSubmitting(false);
-        return; // STOP execution so we don't open WhatsApp if DB save failed
+        return; // STOP execution so we don't proceed on failure
       }
 
-      // 3. Save to localStorage for instant lookup on /track
+      // 4. Save to localStorage for instant lookup on /track
       localStorage.setItem("talipu_tracking_code", trackingCode);
       localStorage.setItem("talipu_customer_name", customerName);
 
-      // 4. Format WhatsApp Message
+      // 5. Format WhatsApp text & trigger client chat window
       const whatsappText = encodeURIComponent(
         `Hello Talipu Bakery! My Name is ${customerName} 🎂\n\n` +
           `I would like to place an order:\n` +
@@ -99,12 +102,10 @@ export default function OrderModal({
           `\nPlease confirm my order status!`,
       );
 
-      // 5. Open WhatsApp & reset
-      // 4. Reset form state & close modal
       window.open(`https://wa.me/265888216159?text=${whatsappText}`, "_blank");
-      handleCloseAndReset();
 
-      // 5. Instantly redirect customer to tracking page
+      // 6. Reset form state & redirect to tracking page
+      handleCloseAndReset();
       router.push("/track");
     } catch (err: unknown) {
       console.error("Unexpected submission error:", err);

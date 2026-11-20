@@ -58,20 +58,8 @@ export default function HeroSection() {
             {
               id: "1",
               image_url:
-                "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80",
+                "https://unsplash.com/photos/various-decorated-cakes-displayed-in-a-refrigerated-case-3a0RC4lgaJg",
               alt_text: "Dark Chocolate Gold Cake",
-            },
-            {
-              id: "2",
-              image_url:
-                "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&q=80",
-              alt_text: "Champagne Velvet Cake",
-            },
-            {
-              id: "3",
-              image_url:
-                "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&q=80",
-              alt_text: "Gold Leaf Masterpiece",
             },
           ]);
         }
@@ -357,7 +345,7 @@ export default function HeroSection() {
               <div className="py-16 text-center space-y-4">
                 <div className="w-10 h-10 border-2 border-[#FFE3AC] border-t-transparent rounded-full animate-spin mx-auto"></div>
                 <p className="text-xs text-[#E5C396]/70 uppercase tracking-widest">
-                  Querying live database...
+                  Getting your order...
                 </p>
               </div>
             ) : errorMessage ? (

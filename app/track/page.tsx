@@ -64,7 +64,7 @@ export default function HeroSection() {
             {
               id: "2",
               image_url:
-                "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&q=80",
+                "https://unsplash.com/photos/a-birthday-cake-with-lit-candles-sitting-on-a-table-GZ44SmEfMps",
               alt_text: "Champagne Velvet Cake",
             },
             {
