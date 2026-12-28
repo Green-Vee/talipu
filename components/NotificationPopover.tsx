@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 export interface NotificationItem {
-  id: string;
+  id: string | number;
   type: "warning" | "info" | "success";
   title: string;
   time: string;

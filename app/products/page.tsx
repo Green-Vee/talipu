@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useSearchParams } from "next/navigation";
@@ -29,20 +30,21 @@ interface Product {
 }
 
 function AdminProducts() {
-  // Inside AdminProductsPage component:
   const searchParams = useSearchParams();
 
   useEffect(() => {
     if (searchParams.get("action") === "add") {
-      // eslint-disable-next-line react-hooks/immutability
       setIsAddModalOpen(true);
     }
   }, [searchParams]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
   const [activeTab, setActiveTab] = useState<string>("Products");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  // Mobile sidebar
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
   // Modals State
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
@@ -65,16 +67,18 @@ function AdminProducts() {
   const [showNotifications, setShowNotifications] = useState<boolean>(false);
 
   const markAllAsRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, read: true })));
+    setNotifications((prev) =>
+      prev.map((n) => ({ ...n, read: true })),
+    );
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
     fetchProducts();
   }, []);
 
   const fetchProducts = async () => {
     setLoading(true);
+
     const { data, error } = await supabase
       .from("products")
       .select("*")
@@ -85,31 +89,37 @@ function AdminProducts() {
     } else if (error) {
       console.error("Error fetching products:", error);
     }
+
     setLoading(false);
   };
 
-  // Helper to upload image file to Supabase Storage bucket
-  const uploadImageAndGetUrl = async (file: File): Promise<string | null> => {
+  // Upload image to Supabase Storage
+  const uploadImageAndGetUrl = async (
+    file: File,
+  ): Promise<string | null> => {
     try {
       const fileExt = file.name.split(".").pop();
       const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
       const filePath = `${fileName}`;
 
       const { error: uploadError } = await supabase.storage
-        .from("product-images") // Make sure this bucket exists in your Supabase storage
+        .from("product-images")
         .upload(filePath, file);
 
       if (uploadError) {
         console.error("Storage upload error:", uploadError.message);
+
         alert(
           `Image upload failed: ${uploadError.message}. Saving without new image.`,
         );
+
         return null;
       }
 
       const { data } = supabase.storage
         .from("product-images")
         .getPublicUrl(filePath);
+
       return data.publicUrl;
     } catch (err) {
       console.error("Error uploading image:", err);
@@ -119,13 +129,16 @@ function AdminProducts() {
 
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!name || !price) return;
 
     setSubmitting(true);
+
     let finalImageUrl = existingImageUrl;
 
     if (imageFile) {
       const uploadedUrl = await uploadImageAndGetUrl(imageFile);
+
       if (uploadedUrl) finalImageUrl = uploadedUrl;
     }
 
@@ -147,22 +160,26 @@ function AdminProducts() {
       console.error("Failed to add product:", error.message);
       alert(`Error adding product: ${error.message}`);
     } else if (data) {
-      setProducts([data[0], ...products]);
+      setProducts((prev) => [data[0], ...prev]);
       resetForm();
       setIsAddModalOpen(false);
     }
+
     setSubmitting(false);
   };
 
   const handleUpdateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!currentId || !name || !price) return;
 
     setSubmitting(true);
+
     let finalImageUrl = existingImageUrl;
 
     if (imageFile) {
       const uploadedUrl = await uploadImageAndGetUrl(imageFile);
+
       if (uploadedUrl) finalImageUrl = uploadedUrl;
     }
 
@@ -194,9 +211,11 @@ function AdminProducts() {
             : p,
         ),
       );
+
       resetForm();
       setIsEditModalOpen(false);
     }
+
     setSubmitting(false);
   };
 
@@ -220,6 +239,7 @@ function AdminProducts() {
     if (!productToDelete) return;
 
     const targetId = productToDelete;
+
     setProducts((prev) => prev.filter((p) => p.id !== targetId));
     setIsDeleteModalOpen(false);
     setProductToDelete(null);
@@ -231,12 +251,16 @@ function AdminProducts() {
 
     if (error) {
       console.error("Failed to delete product:", error);
-      fetchProducts(); // Revert on failure
+      fetchProducts();
     }
   };
 
-  const toggleAvailability = async (id: string, currentStatus: boolean) => {
+  const toggleAvailability = async (
+    id: string,
+    currentStatus: boolean,
+  ) => {
     const updatedStatus = !currentStatus;
+
     setProducts((prev) =>
       prev.map((p) =>
         p.id === id ? { ...p, is_available: updatedStatus } : p,
@@ -271,10 +295,15 @@ function AdminProducts() {
   );
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#FDF0F3] text-gray-800 font-sans flex relative">
-      <Sidebar />
+    <div className="h-dvh w-full overflow-hidden bg-[#FDF0F3] text-gray-800 font-sans flex relative">
+
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
       <main className="flex-1 flex flex-col h-full min-w-0">
+
         <TopBar
           activeTab={activeTab}
           searchQuery={searchQuery}
@@ -283,26 +312,33 @@ function AdminProducts() {
           showNotifications={showNotifications}
           setShowNotifications={setShowNotifications}
           markAllAsRead={markAllAsRead}
+          onToggleSidebar={() =>
+            setIsSidebarOpen((prev) => !prev)
+          }
         />
 
-        <div className="flex-1 overflow-y-auto p-8">
-          <div className="max-w-7xl mx-auto w-full space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <div className="max-w-7xl mx-auto w-full space-y-5 sm:space-y-6">
+
             {/* Header */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
                   Products & Bakery Menu
                 </h1>
+
                 <p className="text-xs text-gray-500 mt-1">
                   Add, edit, or remove cakes and pastries available in your
                   store catalog
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+
                 <button
                   onClick={fetchProducts}
-                  className="flex items-center gap-2 bg-white border border-pink-100 hover:bg-pink-50 text-gray-700 text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition"
+                  className="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-white border border-pink-100 hover:bg-pink-50 text-gray-700 text-xs font-semibold px-3 sm:px-4 py-2.5 rounded-xl shadow-sm transition"
                 >
                   <RefreshCw
                     size={14}
@@ -310,59 +346,80 @@ function AdminProducts() {
                   />
                   Refresh
                 </button>
+
                 <button
                   onClick={() => {
                     resetForm();
                     setIsAddModalOpen(true);
                   }}
-                  className="flex items-center gap-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  className="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3 sm:px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
                 >
                   <Plus size={16} />
                   Add New Cake
                 </button>
+
               </div>
             </div>
 
             {/* Products Grid */}
             {loading ? (
-              <div className="bg-white p-12 rounded-2xl text-center text-sm text-gray-500 border border-pink-100">
+
+              <div className="bg-white p-8 sm:p-12 rounded-2xl text-center text-sm text-gray-500 border border-pink-100">
                 Loading products...
               </div>
+
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-white p-12 rounded-2xl text-center space-y-3 border border-pink-100">
+
+              <div className="bg-white p-8 sm:p-12 rounded-2xl text-center space-y-3 border border-pink-100">
+
                 <div className="w-12 h-12 bg-pink-50 text-pink-500 rounded-full flex items-center justify-center mx-auto">
                   <Package size={24} />
                 </div>
+
                 <p className="text-base font-bold text-gray-800">
                   No products in menu
                 </p>
+
                 <p className="text-xs text-gray-500">
                   Click &quot;Add New Cake&quot; to start building your product
                   catalog.
                 </p>
+
               </div>
+
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+
                 {filteredProducts.map((product) => (
+
                   <div
                     key={product.id}
-                    className="bg-white rounded-2xl border border-pink-100 shadow-sm overflow-hidden flex flex-col justify-between"
+                    className="bg-white rounded-2xl border border-pink-100 shadow-sm overflow-hidden flex flex-col min-w-0"
                   >
-                    <div className="h-40 bg-pink-50 relative flex items-center justify-center overflow-hidden">
+
+                    {/* Product Image */}
+                    <div className="h-44 sm:h-40 bg-pink-50 relative flex items-center justify-center overflow-hidden">
+
                       {product.image_url ? (
+
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={product.image_url}
                           alt={product.name}
                           className="w-full h-full object-cover"
                         />
+
                       ) : (
+
                         <div className="text-pink-300 flex flex-col items-center">
                           <ImageIcon size={32} />
+
                           <span className="text-[10px] mt-1 font-medium">
                             No Image
                           </span>
                         </div>
+
                       )}
 
                       <span
@@ -374,26 +431,39 @@ function AdminProducts() {
                       >
                         {product.is_available ? "In Stock" : "Out of Stock"}
                       </span>
+
                     </div>
 
+                    {/* Product Details */}
                     <div className="p-4 space-y-2 flex-1">
-                      <div className="flex justify-between items-start">
-                        <h3 className="font-bold text-gray-900 text-sm">
+
+                      <div className="flex flex-wrap justify-between items-start gap-2">
+
+                        <h3 className="font-bold text-gray-900 text-sm min-w-0 flex-1 break-words">
                           {product.name}
                         </h3>
-                        <span className="text-pink-600 font-extrabold text-xs">
+
+                        <span className="text-pink-600 font-extrabold text-xs whitespace-nowrap">
                           MK {Number(product.price).toLocaleString()}
                         </span>
+
                       </div>
-                      <p className="text-gray-500 text-xs line-clamp-2">
+
+                      <p className="text-gray-500 text-xs line-clamp-2 break-words">
                         {product.description || "No description provided."}
                       </p>
+
                     </div>
 
-                    <div className="p-4 pt-0 border-t border-pink-50 flex items-center justify-between gap-2 mt-2">
+                    {/* Product Actions */}
+                    <div className="p-4 pt-3 border-t border-pink-50 flex items-center justify-between gap-2 mt-2">
+
                       <button
                         onClick={() =>
-                          toggleAvailability(product.id, product.is_available)
+                          toggleAvailability(
+                            product.id,
+                            product.is_available,
+                          )
                         }
                         className="text-[11px] font-semibold text-gray-600 hover:text-pink-600 transition"
                       >
@@ -401,47 +471,65 @@ function AdminProducts() {
                       </button>
 
                       <div className="flex items-center gap-1">
+
                         <button
                           onClick={() => openEditModal(product)}
-                          className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition"
+                          className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition"
                           title="Edit Product"
+                          aria-label={`Edit ${product.name}`}
                         >
                           <Edit3 size={16} />
                         </button>
+
                         <button
                           onClick={() => confirmDelete(product.id)}
-                          className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
+                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
                           title="Delete Product"
+                          aria-label={`Delete ${product.name}`}
                         >
                           <Trash2 size={16} />
                         </button>
+
                       </div>
                     </div>
+
                   </div>
+
                 ))}
+
               </div>
+
             )}
+
           </div>
         </div>
+
       </main>
 
       {/* ADD / EDIT PRODUCT MODAL */}
       {(isAddModalOpen || isEditModalOpen) && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex justify-center items-center p-4">
-          <div className="bg-white max-w-md w-full rounded-2xl p-6 space-y-4 shadow-xl border border-pink-100">
+
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex justify-center items-center p-3 sm:p-4">
+
+          <div className="bg-white max-w-md w-full max-h-[92dvh] overflow-y-auto rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl border border-pink-100">
+
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-              <h2 className="text-lg font-bold text-gray-900">
+
+              <h2 className="text-base sm:text-lg font-bold text-gray-900">
                 {isEditModalOpen ? "Edit Cake Details" : "Add New Cake"}
               </h2>
+
               <button
                 onClick={() => {
                   setIsAddModalOpen(false);
                   setIsEditModalOpen(false);
                 }}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 p-1"
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>
+
             </div>
 
             <form
@@ -450,17 +538,19 @@ function AdminProducts() {
               }
               className="space-y-4 text-xs"
             >
+
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
                   Cake Name *
                 </label>
+
                 <input
                   type="text"
                   required
                   placeholder="e.g. Red Velvet Deluxe"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-pink-500"
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-pink-500"
                 />
               </div>
 
@@ -468,21 +558,25 @@ function AdminProducts() {
                 <label className="block font-semibold text-gray-700 mb-1">
                   Price (MK) *
                 </label>
+
                 <input
                   type="number"
                   required
+                  min="0"
+                  step="any"
                   placeholder="e.g. 25000"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-pink-500"
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-pink-500"
                 />
               </div>
 
-              {/* File Upload Input for Image */}
+              {/* Image Upload */}
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
                   Cake Image File
                 </label>
+
                 <input
                   type="file"
                   accept="image/*"
@@ -491,11 +585,18 @@ function AdminProducts() {
                       setImageFile(e.target.files[0]);
                     }
                   }}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-1.5 text-gray-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100"
+                  className="w-full min-w-0 border border-gray-200 rounded-xl px-3 py-2 text-gray-500 file:mr-2 sm:file:mr-4 file:py-1 file:px-2 sm:file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100"
                 />
+
                 {existingImageUrl && !imageFile && (
                   <p className="text-[10px] text-gray-400 mt-1">
                     Current image exists. Uploading a new one will replace it.
+                  </p>
+                )}
+
+                {imageFile && (
+                  <p className="text-[10px] text-pink-600 mt-1 break-all">
+                    Selected: {imageFile.name}
                   </p>
                 )}
               </div>
@@ -504,30 +605,33 @@ function AdminProducts() {
                 <label className="block font-semibold text-gray-700 mb-1">
                   Description
                 </label>
+
                 <textarea
                   rows={3}
                   placeholder="Short description of ingredients or flavor..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-pink-500"
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-pink-500 resize-y"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+
                 <button
                   type="button"
                   onClick={() => {
                     setIsAddModalOpen(false);
                     setIsEditModalOpen(false);
                   }}
-                  className="px-4 py-2 rounded-xl border border-gray-200 font-semibold text-gray-600 hover:bg-gray-50"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-gray-200 font-semibold text-gray-600 hover:bg-gray-50"
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-xl bg-pink-600 text-white font-bold hover:bg-pink-700 transition"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-pink-600 text-white font-bold hover:bg-pink-700 transition disabled:opacity-60"
                 >
                   {submitting
                     ? "Saving..."
@@ -535,16 +639,23 @@ function AdminProducts() {
                       ? "Update Cake"
                       : "Save Product"}
                 </button>
+
               </div>
+
             </form>
+
           </div>
         </div>
+
       )}
 
       {/* DELETE CONFIRMATION MODAL */}
       {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex justify-center items-center p-4">
-          <div className="bg-white max-w-sm w-full rounded-2xl p-6 space-y-4 shadow-xl border border-pink-100 text-center">
+
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex justify-center items-center p-3 sm:p-4">
+
+          <div className="bg-white max-w-sm w-full rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl border border-pink-100 text-center">
+
             <div className="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
               <AlertTriangle size={24} />
             </div>
@@ -553,13 +664,15 @@ function AdminProducts() {
               <h2 className="text-base font-bold text-gray-900">
                 Delete Cake?
               </h2>
+
               <p className="text-xs text-gray-500">
-                Are you sure you want to delete this product? This action cannot
-                be undone.
+                Are you sure you want to delete this product? This action
+                cannot be undone.
               </p>
             </div>
 
             <div className="flex gap-2 pt-2">
+
               <button
                 type="button"
                 onClick={() => {
@@ -570,6 +683,7 @@ function AdminProducts() {
               >
                 Cancel
               </button>
+
               <button
                 type="button"
                 onClick={handleDeleteProduct}
@@ -577,10 +691,14 @@ function AdminProducts() {
               >
                 Yes, Delete
               </button>
+
             </div>
+
           </div>
         </div>
+
       )}
+
     </div>
   );
 }

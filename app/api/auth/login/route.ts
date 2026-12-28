@@ -10,15 +10,14 @@ export async function POST(request: Request) {
     if (username === adminUser && password === adminPass) {
       const response = NextResponse.json({ success: true }, { status: 200 });
 
-      // Set the cookie directly on the response cookies
       response.cookies.set({
-        name: "timaitha_session",
-        value: "timaitha_session_token_verified",
+        name: "talipu_session",
+        value: "talipu_session_token_verified",
         httpOnly: true,
-        secure: false, // MUST be false on localhost HTTP
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
-        maxAge: 60 * 60 * 24 * 7, // 7 days
+        maxAge: 60 * 60 * 24 * 7,
       });
 
       return response;
@@ -30,6 +29,7 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Login API Error:", error);
+
     return NextResponse.json(
       { success: false, message: "Server error during authentication." },
       { status: 500 },

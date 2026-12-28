@@ -23,19 +23,22 @@ export default function ProductGrid({ onSelectProduct }: ProductGridProps) {
   useEffect(() => {
     async function fetchProducts() {
       const { data, error } = await supabase.from("products").select("*");
+
       if (error) {
         console.error("Error fetching products from Supabase:", error);
       } else if (data) {
         setProducts(data);
       }
+
       setLoading(false);
     }
+
     fetchProducts();
   }, []);
 
   if (loading) {
     return (
-      <div className="text-center py-20 text-[#E5C396]/60 text-sm animate-pulse">
+      <div className="text-center py-20 text-[#BE3979]/70 text-sm animate-pulse">
         Curating collection...
       </div>
     );
@@ -43,7 +46,7 @@ export default function ProductGrid({ onSelectProduct }: ProductGridProps) {
 
   if (products.length === 0) {
     return (
-      <div className="text-center py-20 text-[#E5C396]/60 text-sm">
+      <div className="text-center py-20 text-[#BE3979]/70 text-sm">
         No signature items available at the moment. Check back soon.
       </div>
     );
@@ -55,10 +58,10 @@ export default function ProductGrid({ onSelectProduct }: ProductGridProps) {
         <div
           key={product.id}
           onClick={() => onSelectProduct(product)}
-          className="group bg-[#1C0D0A] border border-[#E5C396]/30 rounded-3xl overflow-hidden shadow-xl hover:border-[#FFE3AC] transition duration-300 cursor-pointer flex flex-col"
+          className="group bg-white border border-[#E879A8]/30 rounded-3xl overflow-hidden shadow-lg shadow-[#EC4899]/5 hover:border-[#EC4899] hover:shadow-xl hover:shadow-[#EC4899]/10 transition-all duration-300 cursor-pointer flex flex-col"
         >
           {/* Product Image Frame */}
-          <div className="relative h-64 overflow-hidden bg-[#110806]">
+          <div className="relative h-64 overflow-hidden bg-[#FCE0EB]">
             {product.image_url ? (
               <img
                 src={product.image_url}
@@ -66,30 +69,32 @@ export default function ProductGrid({ onSelectProduct }: ProductGridProps) {
                 className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-[#E5C396]/30 font-serif">
+              <div className="w-full h-full flex items-center justify-center text-[#BE3979]/50 font-serif">
                 Talipu Bakery
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1C0D0A] via-transparent to-transparent opacity-80"></div>
+
+            <div className="absolute inset-0 bg-gradient-to-t from-[#BE3979]/20 via-transparent to-transparent opacity-80"></div>
           </div>
 
           {/* Card Details & Action */}
           <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
             <div>
-              <h3 className="text-lg font-serif font-bold text-[#FFF5EA] group-hover:text-[#FFE3AC] transition">
+              <h3 className="text-lg font-serif font-bold text-[#333333] group-hover:text-[#BE3979] transition">
                 {product.name}
               </h3>
-              <p className="text-xs text-[#E5C396] mt-1 font-semibold">
+
+              <p className="text-xs text-[#BE3979] mt-1 font-semibold">
                 MK {product.price?.toLocaleString()}
               </p>
             </div>
 
             <button
               onClick={(e) => {
-                e.stopPropagation(); // Prevents double click triggers
+                e.stopPropagation();
                 onSelectProduct(product);
               }}
-              className="w-full bg-[#2A1612] border border-[#E5C396]/30 text-[#FFE3AC] font-bold text-xs py-2.5 rounded-xl group-hover:bg-[#FFE3AC] group-hover:text-[#110806] transition uppercase tracking-wider cursor-pointer"
+              className="w-full bg-[#FCE0EB] border border-[#E879A8]/40 text-[#BE3979] font-bold text-xs py-2.5 rounded-xl group-hover:bg-[#EC4899] group-hover:text-white group-hover:border-[#EC4899] transition-all duration-300 uppercase tracking-wider cursor-pointer"
             >
               View Details
             </button>
