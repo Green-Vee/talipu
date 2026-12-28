@@ -50,11 +50,9 @@ export default function OrderModal({
     setErrorMessage(null);
 
     try {
-      // 1. Generate unique tracking code
       const randomCode = Math.floor(1000 + Math.random() * 9000);
       const trackingCode = `BAKE-${randomCode}`;
 
-      // 2. Prepare full payload matching all your form state
       const orderPayload = {
         tracking_code: trackingCode,
         customer_name: customerName,
@@ -67,7 +65,6 @@ export default function OrderModal({
         price: product.price,
       };
 
-      // 3. Post to backend API route (handles Supabase insert + server WhatsApp auto-reply)
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -80,14 +77,12 @@ export default function OrderModal({
         console.error("Backend Insert Error:", result.error);
         setErrorMessage(`Database Error: ${result.error}`);
         setSubmitting(false);
-        return; // STOP execution so we don't proceed on failure
+        return;
       }
 
-      // 4. Save to localStorage for instant lookup on /track
       localStorage.setItem("talipu_tracking_code", trackingCode);
       localStorage.setItem("talipu_customer_name", customerName);
 
-      // 5. Format WhatsApp text & trigger client chat window
       const whatsappText = encodeURIComponent(
         `Hello Talipu Bakery! My Name is ${customerName} 🎂\n\n` +
           `I would like to place an order:\n` +
@@ -104,7 +99,6 @@ export default function OrderModal({
 
       window.open(`https://wa.me/265888216159?text=${whatsappText}`, "_blank");
 
-      // 6. Reset form state & redirect to tracking page
       handleCloseAndReset();
       router.push("/track");
     } catch (err: unknown) {
@@ -116,86 +110,91 @@ export default function OrderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="bg-[#1C0D0A] border border-[#E5C396]/40 text-[#F3E8DF] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-[0_20px_50px_rgba(0,0,0,0.9)] relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-md">
+      <div className="bg-white border border-[#E879A8]/40 text-[#333333] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-[0_20px_50px_rgba(190,57,121,0.18)] relative">
         <button
           onClick={handleCloseAndReset}
-          className="absolute top-5 right-5 text-[#E5C396] hover:text-[#FFE3AC] text-lg w-8 h-8 rounded-full bg-[#2A1612] border border-[#E5C396]/20 flex items-center justify-center transition"
+          className="absolute top-5 right-5 text-[#BE3979] hover:text-[#EC4899] text-lg w-8 h-8 rounded-full bg-[#FCE0EB] border border-[#E879A8]/30 flex items-center justify-center transition"
         >
           ✕
         </button>
 
         <div className="space-y-1">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-[#FFE3AC] font-bold block">
-            Bespoke Commission
+          <span className="text-[10px] uppercase tracking-[0.25em] text-[#BE3979] font-bold block">
+            Place Your Order
           </span>
-          <h3 className="text-2xl font-serif font-bold text-[#FFF5EA]">
+
+          <h3 className="text-2xl font-serif font-bold text-[#333333]">
             {product.name}
           </h3>
-          <p className="text-xs text-[#E5C396] font-semibold">
+
+          <p className="text-xs text-[#BE3979] font-semibold">
             MK {product.price?.toLocaleString()}
           </p>
         </div>
 
-        {/* Display database error message on screen if insert fails */}
         {errorMessage && (
-          <div className="p-3 bg-red-950/80 border border-red-500/50 rounded-xl text-red-200 text-xs font-mono">
+          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-mono">
             {errorMessage}
           </div>
         )}
 
         <form onSubmit={handleOrderSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-[#E5C396] mb-1 font-semibold">
+            <label className="block text-[10px] uppercase tracking-wider text-[#BE3979] mb-1 font-semibold">
               Your Full Name
             </label>
+
             <input
               type="text"
               required
               placeholder="e.g. Chisomo Phiri"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              className="w-full bg-[#110806] border border-[#E5C396]/30 rounded-xl px-3.5 py-2.5 text-[#FFF5EA] outline-none focus:border-[#FFE3AC] transition"
+              className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] placeholder:text-[#333333]/40 outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-[#E5C396] mb-1 font-semibold">
+              <label className="block text-[10px] uppercase tracking-wider text-[#BE3979] mb-1 font-semibold">
                 Phone / WhatsApp
               </label>
+
               <input
                 type="tel"
                 required
                 placeholder="+265..."
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-[#110806] border border-[#E5C396]/30 rounded-xl px-3.5 py-2.5 text-[#FFF5EA] outline-none focus:border-[#FFE3AC] transition"
+                className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] placeholder:text-[#333333]/40 outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-[#E5C396] mb-1 font-semibold">
+              <label className="block text-[10px] uppercase tracking-wider text-[#BE3979] mb-1 font-semibold">
                 Delivery Date
               </label>
+
               <input
                 type="date"
                 required
                 value={deliveryDate}
                 onChange={(e) => setDeliveryDate(e.target.value)}
-                className="w-full bg-[#110806] border border-[#E5C396]/30 rounded-xl px-3.5 py-2.5 text-[#FFF5EA] outline-none focus:border-[#FFE3AC] transition"
+                className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-[#E5C396] mb-1 font-semibold">
+            <label className="block text-[10px] uppercase tracking-wider text-[#BE3979] mb-1 font-semibold">
               Select Cake Size
             </label>
+
             <select
               value={size}
               onChange={(e) => setSize(e.target.value)}
-              className="w-full bg-[#110806] border border-[#E5C396]/30 rounded-xl px-3.5 py-2.5 text-[#FFF5EA] outline-none focus:border-[#FFE3AC] transition"
+              className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition"
             >
               <option value="Standard (8 inch)">
                 Standard (8 inch) - Feeds 8-10
@@ -210,22 +209,23 @@ export default function OrderModal({
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-[#E5C396] mb-1 font-semibold">
+            <label className="block text-[10px] uppercase tracking-wider text-[#BE3979] mb-1 font-semibold">
               Custom Inscription / Note (Optional)
             </label>
+
             <textarea
               rows={2}
               placeholder="e.g. Happy 30th Birthday Alex!"
               value={customMessage}
               onChange={(e) => setCustomMessage(e.target.value)}
-              className="w-full bg-[#110806] border border-[#E5C396]/30 rounded-xl px-3.5 py-2.5 text-[#FFF5EA] outline-none focus:border-[#FFE3AC] transition"
+              className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] placeholder:text-[#333333]/40 outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition resize-none"
             ></textarea>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-gradient-to-r from-[#FFE3AC] via-[#D4A359] to-[#996A22] text-[#110806] font-bold text-xs py-3.5 rounded-xl shadow-[0_0_20px_rgba(212,163,89,0.4)] hover:brightness-110 transition uppercase tracking-wider cursor-pointer disabled:opacity-50"
+            className="w-full bg-gradient-to-r from-[#EC4899] via-[#E879A8] to-[#BE3979] text-white font-bold text-xs py-3.5 rounded-xl shadow-lg shadow-[#EC4899]/20 hover:brightness-105 transition uppercase tracking-wider cursor-pointer disabled:opacity-50"
           >
             {submitting
               ? "Saving Order to Database..."
