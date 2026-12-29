@@ -242,7 +242,7 @@ export default function HeroSection() {
               href="#menu"
               className="bg-white/90 backdrop-blur-md border-2 border-[#E879A8] text-[#BE3979] font-bold py-4 rounded-xl text-center shadow-sm hover:bg-[#FCE0EB] transition-all block"
             >
-              View Menu & Flavours
+              Place Your Order
             </Link>
           </div>
 
