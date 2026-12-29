@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import ProductDetailModal from '@/components/ProductDetailModal';
-import OrderModal from '@/components/OrderModal';
+import OrderModal from '@/components/storefront/OrderModal';
 
 interface Product {
   id: string;
