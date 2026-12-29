@@ -17,13 +17,18 @@ interface OrderModalProps {
   onClose: () => void;
 }
 
-export default function OrderModal({ product, isOpen, onClose }: OrderModalProps) {
+export default function OrderModal({
+  product,
+  isOpen,
+  onClose,
+}: OrderModalProps) {
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [size, setSize] = useState("Standard (8 inch)");
   const [customMessage, setCustomMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   if (!isOpen) return null;
 
@@ -33,51 +38,68 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
     setDeliveryDate("");
     setSize("Standard (8 inch)");
     setCustomMessage("");
+    setErrorMessage("");
     onClose();
   };
 
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!deliveryDate) {
+      setErrorMessage("Please select your preferred delivery date.");
+      return;
+    }
+
+    if (!customerName.trim() || !phone.trim()) {
+      setErrorMessage("Please complete your name and phone number.");
+      return;
+    }
+
     setSubmitting(true);
+    setErrorMessage("");
 
     try {
       const randomCode = Math.floor(1000 + Math.random() * 9000);
       const trackingCode = `BAKE-${randomCode}`;
 
-      const { error } = await supabase.from("orders").insert([
-        {
-          tracking_code: trackingCode,
-          customer_name: customerName,
-          phone: phone,
-          delivery_date: deliveryDate,
-          product_name: product.name,
-          product_id: product.id,
-          size: size,
-          custom_message: customMessage,
-          price: product.price,
-          status: "Pending",
-        },
-      ]);
+      console.log("Order delivery date:", deliveryDate);
+console.log("Full order payload:", {
+  tracking_code: trackingCode,
+  customer_name: customerName,
+  phone,
+  delivery_date: deliveryDate,
+  product_name: product.name,
+  product_id: product.id,
+  size,
+  custom_message: customMessage,
+  price: product.price,
+  status: "Pending",
+});
 
+      
       if (error) {
         console.error("Error inserting order into Supabase:", error);
+        setErrorMessage(
+          `Unable to save your order: ${error.message}`
+        );
+        return;
       }
 
       localStorage.setItem("talipu_tracking_code", trackingCode);
-      localStorage.setItem("talipu_customer_name", customerName);
+      localStorage.setItem("talipu_customer_name", customerName.trim());
 
       const whatsappText = encodeURIComponent(
         `Hello Talipu Bakery! 🎂\n\n` +
-        `I would like to place an order:\n` +
-        `*Order Code:* ${trackingCode}\n` +
-        `*Cake:* ${product.name}\n` +
-        `*Size:* ${size}\n` +
-        `*Price:* MK ${product.price?.toLocaleString()}\n` +
-        `*Name:* ${customerName}\n` +
-        `*Phone:* ${phone}\n` +
-        `*Delivery Date:* ${deliveryDate}\n` +
-        (customMessage ? `*Custom Note:* ${customMessage}\n` : "") +
-        `\nPlease confirm my order status!`
+          `I would like to place an order:\n` +
+          `*Order Code:* ${trackingCode}\n` +
+          `*Cake:* ${product.name}\n` +
+          `*Size:* ${size}\n` +
+          `*Price:* MK ${product.price?.toLocaleString()}\n` +
+          `*Name:* ${customerName}\n` +
+          `*Phone:* ${phone}\n` +
+          `*Delivery Date:* ${deliveryDate}\n` +
+          (customMessage ? `*Custom Note:* ${customMessage}\n` : "") +
+          `\nPlease confirm my order status!`
       );
 
       window.open(`https://wa.me/?text=${whatsappText}`, "_blank");
@@ -85,6 +107,7 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
       handleCloseAndReset();
     } catch (err) {
       console.error("Order submission failed:", err);
+      setErrorMessage("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -94,7 +117,6 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-md">
       <div className="bg-white border border-[#E879A8]/40 text-[#333333] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-[0_20px_50px_rgba(190,57,121,0.18)] relative">
 
-        {/* Close Button */}
         <button
           onClick={handleCloseAndReset}
           className="absolute top-5 right-5 text-[#BE3979] hover:text-[#EC4899] text-lg w-8 h-8 rounded-full bg-[#FCE0EB] border border-[#E879A8]/30 flex items-center justify-center transition"
@@ -102,7 +124,6 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
           ✕
         </button>
 
-        {/* Modal Header */}
         <div className="space-y-1">
           <span className="text-[10px] uppercase tracking-[0.25em] text-[#BE3979] font-bold block">
             Place Your Order
@@ -115,7 +136,6 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
           </p>
         </div>
 
-        {/* Form Inputs */}
         <form onSubmit={handleOrderSubmit} className="space-y-4 text-xs">
           <div>
             <label className="block text-[10px] uppercase tracking-wider text-[#BE3979] mb-1 font-semibold">
@@ -155,6 +175,7 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
                 required
                 value={deliveryDate}
                 onChange={(e) => setDeliveryDate(e.target.value)}
+                min={new Date().toISOString().split("T")[0]}
                 className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition"
               />
             </div>
@@ -191,15 +212,23 @@ export default function OrderModal({ product, isOpen, onClose }: OrderModalProps
               value={customMessage}
               onChange={(e) => setCustomMessage(e.target.value)}
               className="w-full bg-[#FDF0F3] border border-[#E879A8]/30 rounded-xl px-3.5 py-2.5 text-[#333333] placeholder:text-[#333333]/40 outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/10 transition resize-none"
-            ></textarea>
+            />
           </div>
+
+          {errorMessage && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-600">
+              {errorMessage}
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={submitting}
             className="w-full bg-gradient-to-r from-[#EC4899] via-[#E879A8] to-[#BE3979] text-white font-bold text-xs py-3.5 rounded-xl shadow-lg shadow-[#EC4899]/20 hover:brightness-105 transition uppercase tracking-wider cursor-pointer disabled:opacity-50"
           >
-            {submitting ? "Processing Order..." : "💬 Send Order to WhatsApp & Track"}
+            {submitting
+              ? "Processing Order..."
+              : "💬 Send Order to WhatsApp & Track"}
           </button>
         </form>
       </div>

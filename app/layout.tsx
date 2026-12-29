@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tilipu Bakery",
-  description: "You order we ",
+  title: "Talipu Bakery | Custom Cakes & Sweet Treats in Lilongwe",
+  description:
+    "Discover beautifully handcrafted cakes for birthdays, weddings and every special occasion. Talipu Bakery makes fresh, custom cakes in Lilongwe, Malawi.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

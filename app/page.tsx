@@ -7,6 +7,7 @@ import ProductGrid from "@/components/storefront/ProductGrid";
 import HowItWorks from "@/components/storefront/HowItWorks";
 import ProductDetailModal from "@/components/storefront/ProductDetailModal";
 import OrderModal from "@/components/storefront/OrderModal";
+//import Footer from "@/components/Footer";
 
 interface Product {
   id: string;
@@ -84,6 +85,7 @@ export default function Home() {
           onClose={() => setIsOrderOpen(false)}
         />
       )}
+   
     </div>
   );
 }

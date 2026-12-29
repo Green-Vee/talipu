@@ -31,11 +31,9 @@ export default function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
 
-  // Tracking inputs & states
   const [heroInputCode, setHeroInputCode] = useState("");
   const [modalInputCode, setModalInputCode] = useState("");
 
-  // Popup Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [orderDetails, setOrderDetails] = useState<OrderTrackerData | null>(
@@ -45,7 +43,6 @@ export default function HeroSection() {
 
   const router = useRouter();
 
-  // Fetch showcase cake images for the Hero frame
   useEffect(() => {
     async function fetchImages() {
       try {
@@ -79,10 +76,10 @@ export default function HeroSection() {
         console.error("Error loading hero images:", err);
       }
     }
+
     fetchImages();
   }, []);
 
-  // Cycle showcased image every 3 seconds
   useEffect(() => {
     if (heroImages.length <= 1) return;
 
@@ -96,9 +93,9 @@ export default function HeroSection() {
 
   const activeImage = heroImages[currentIndex];
 
-  // Step index mapper matching your database status strings
   const getStepIndex = (status?: string): number => {
     if (!status) return 1;
+
     const cleanStatus = status
       .toLowerCase()
       .trim()
@@ -111,11 +108,13 @@ export default function HeroSection() {
     ) {
       return 4;
     }
+
     if (
       ["inoven", "baking", "preparing", "bakinginoven"].includes(cleanStatus)
     ) {
       return 3;
     }
+
     if (
       ["confirmed", "approved", "orderapproved", "paymentreceived"].includes(
         cleanStatus,
@@ -123,10 +122,10 @@ export default function HeroSection() {
     ) {
       return 2;
     }
+
     return 1;
   };
 
-  // Database Lookup using your exact schema (tracking_code & flat columns)
   const fetchOrderFromDatabase = async (codeToQuery: string) => {
     const cleanCode = codeToQuery.trim();
     if (!cleanCode) return;
@@ -197,22 +196,22 @@ export default function HeroSection() {
     : 1;
 
   return (
-    <section className="relative w-full bg-[#110806] py-16 px-6 border-b border-[#E5C396]/20">
+    <section className="relative w-full bg-[#FDF0F3] py-16 px-6 border-b border-[#E879A8]/20">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Side: Hero Text & Order Tracking Box */}
         <div className="space-y-6 text-center lg:text-left">
-          <span className="text-[10px] uppercase tracking-[0.35em] text-[#FFE3AC] font-bold bg-[#2A1612] border border-[#E5C396]/30 px-4 py-1.5 rounded-full inline-block">
+          <span className="text-[10px] uppercase tracking-[0.35em] text-[#BE3979] font-bold bg-[#FCE0EB] border border-[#E879A8]/30 px-4 py-1.5 rounded-full inline-block">
             Talipu Reserve Collection
           </span>
 
-          <h1 className="text-4xl sm:text-6xl font-serif font-bold text-[#FFF5EA] leading-tight">
+          <h1 className="text-4xl sm:text-6xl font-serif font-bold text-[#333333] leading-tight">
             Handcrafted <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FFE3AC] via-[#D4A359] to-[#996A22]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EC4899] via-[#E879A8] to-[#BE3979]">
               Luxury Confections
             </span>
           </h1>
 
-          <p className="text-sm text-[#E5C396]/80 font-light max-w-md mx-auto lg:mx-0 leading-relaxed">
+          <p className="text-sm text-[#333333]/75 font-light max-w-md mx-auto lg:mx-0 leading-relaxed">
             Bespoke cake commissions made with fine Valrhona dark chocolate,
             gold leaf accents, and tailor-made flavor profiles.
           </p>
@@ -220,7 +219,7 @@ export default function HeroSection() {
           <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
             <a
               href="#menu-collection"
-              className="w-full sm:w-auto bg-gradient-to-r from-[#FFE3AC] via-[#D4A359] to-[#996A22] text-[#110806] font-bold text-xs px-8 py-3.5 rounded-2xl shadow hover:brightness-110 transition uppercase tracking-widest text-center"
+              className="w-full sm:w-auto bg-gradient-to-r from-[#EC4899] via-[#E879A8] to-[#BE3979] text-white font-bold text-xs px-8 py-3.5 rounded-2xl shadow hover:brightness-110 transition uppercase tracking-widest text-center"
             >
               Explore Menu
             </a>
@@ -228,27 +227,29 @@ export default function HeroSection() {
 
           {/* Persistent Order Tracking Box */}
           <div className="pt-2 max-w-md mx-auto lg:mx-0">
-            <div className="bg-[#1C0D0A] border border-[#E5C396]/30 p-4 rounded-2xl shadow-lg space-y-2 text-left">
+            <div className="bg-white border border-[#E879A8]/30 p-4 rounded-2xl shadow-lg space-y-2 text-left">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-medium text-[#FFE3AC] tracking-wider">
+                <span className="text-xs font-medium text-[#BE3979] tracking-wider">
                   Already placed an order?
                 </span>
-                <span className="text-[10px] text-[#E5C396]/60">
+                <span className="text-[10px] text-[#333333]/50">
                   Live status lookup
                 </span>
               </div>
+
               <form onSubmit={handleHeroSubmit} className="flex gap-2">
                 <input
                   type="text"
                   placeholder="Enter order code (e.g. BAKE-3275)"
                   value={heroInputCode}
                   onChange={(e) => setHeroInputCode(e.target.value)}
-                  className="flex-1 bg-[#110806] border border-[#E5C396]/30 text-[#FFF5EA] text-xs px-3 py-2.5 rounded-xl focus:outline-none focus:border-[#FFE3AC]"
+                  className="flex-1 bg-[#FDF0F3] border border-[#E879A8]/30 text-[#333333] text-xs px-3 py-2.5 rounded-xl focus:outline-none focus:border-[#EC4899]"
                   required
                 />
+
                 <button
                   type="submit"
-                  className="bg-[#2A1612] hover:bg-[#381e18] border border-[#E5C396]/40 text-[#FFE3AC] text-xs font-bold px-4 py-2.5 rounded-xl transition uppercase tracking-wider shrink-0"
+                  className="bg-[#FCE0EB] hover:bg-[#EC4899] border border-[#E879A8]/40 text-[#BE3979] hover:text-white text-xs font-bold px-4 py-2.5 rounded-xl transition uppercase tracking-wider shrink-0"
                 >
                   Track
                 </button>
@@ -258,7 +259,7 @@ export default function HeroSection() {
         </div>
 
         {/* Right Side: Animated Image Frame */}
-        <div className="relative w-full max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#E5C396]/30 bg-[#1C0D0A] shadow-[0_0_50px_rgba(212,163,89,0.15)] flex items-center justify-center">
+        <div className="relative w-full max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#E879A8]/30 bg-white shadow-[0_0_50px_rgba(236,72,153,0.12)] flex items-center justify-center">
           {activeImage && !imageError ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -269,14 +270,16 @@ export default function HeroSection() {
               className="w-full h-full object-cover transition-all duration-700 ease-in-out animate-fade-in"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2A1612] to-[#110806] p-8 text-center space-y-3">
-              <div className="w-16 h-16 rounded-full border border-[#E5C396]/50 flex items-center justify-center text-[#FFE3AC] font-serif text-2xl font-bold">
+            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#FCE0EB] to-[#FDF0F3] p-8 text-center space-y-3">
+              <div className="w-16 h-16 rounded-full border border-[#E879A8]/50 flex items-center justify-center text-[#BE3979] font-serif text-2xl font-bold">
                 ◆
               </div>
-              <h3 className="text-sm font-serif font-bold text-[#FFF5EA]">
+
+              <h3 className="text-sm font-serif font-bold text-[#333333]">
                 Talipu Signature Piece
               </h3>
-              <p className="text-xs text-[#E5C396]/60">
+
+              <p className="text-xs text-[#BE3979]/70">
                 Handcrafted Fresh Daily
               </p>
             </div>
@@ -289,8 +292,8 @@ export default function HeroSection() {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all duration-500 ${
                     idx === currentIndex
-                      ? "w-8 bg-[#FFE3AC] shadow-[0_0_10px_#FFE3AC]"
-                      : "w-2 bg-[#E5C396]/40"
+                      ? "w-8 bg-[#EC4899] shadow-[0_0_10px_#EC4899]"
+                      : "w-2 bg-white/70"
                   }`}
                 />
               ))}
@@ -301,29 +304,31 @@ export default function HeroSection() {
 
       {/* TRACKING POPUP MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-300">
-          <div className="relative w-full max-w-xl bg-gradient-to-b from-[#1C1410] to-[#0F0907] border border-[#E5C396]/30 rounded-3xl p-6 sm:p-8 shadow-[0_0_60px_rgba(0,0,0,0.9)] text-[#FFF5EA]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-300">
+          <div className="relative w-full max-w-xl bg-white border border-[#E879A8]/40 rounded-3xl p-6 sm:p-8 shadow-[0_0_60px_rgba(190,57,121,0.2)] text-[#333333]">
             {/* Close Button */}
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-[#E5C396]/60 hover:text-[#FFE3AC] bg-[#2A1612]/80 border border-[#E5C396]/30 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              className="absolute top-5 right-5 text-[#BE3979]/70 hover:text-[#EC4899] bg-[#FCE0EB] border border-[#E879A8]/30 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
             >
               ✕
             </button>
 
             {/* Header Title */}
             <div className="text-center space-y-1 mb-6">
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[#FFE3AC] font-bold bg-[#2A1612] border border-[#E5C396]/30 px-4 py-1 rounded-full inline-block">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-[#BE3979] font-bold bg-[#FCE0EB] border border-[#E879A8]/30 px-4 py-1 rounded-full inline-block">
                 TALIPU BAKERY LIVE TRACKER
               </span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#FFF5EA] pt-2">
+
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#333333] pt-2">
                 {isLoading
                   ? "Searching Bakery Records..."
                   : orderDetails
                     ? `Welcome ${orderDetails.customer_name}!`
                     : "Track Your Order"}
               </h2>
-              <p className="text-xs text-[#E5C396]/70 italic">
+
+              <p className="text-xs text-[#333333]/60 italic">
                 {orderDetails
                   ? "Here is your detailed order progress:"
                   : "Enter an order code below to look up status"}
@@ -333,20 +338,21 @@ export default function HeroSection() {
             {/* Modal Input Bar for Re-Tracking */}
             <form
               onSubmit={handleModalReTrack}
-              className="flex items-center gap-2 bg-[#110806] border border-[#E5C396]/30 p-1.5 pl-4 rounded-full mb-6"
+              className="flex items-center gap-2 bg-[#FDF0F3] border border-[#E879A8]/30 p-1.5 pl-4 rounded-full mb-6"
             >
               <input
                 type="text"
                 placeholder="Enter another code (e.g. BAKE-3275)..."
                 value={modalInputCode}
                 onChange={(e) => setModalInputCode(e.target.value)}
-                className="w-full bg-transparent text-xs font-mono text-[#FFE3AC] tracking-wider focus:outline-none placeholder-[#E5C396]/40"
+                className="w-full bg-transparent text-xs font-mono text-[#BE3979] tracking-wider focus:outline-none placeholder-[#333333]/40"
                 required
               />
+
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-gradient-to-r from-[#FFE3AC] via-[#D4A359] to-[#996A22] text-[#110806] text-xs font-bold px-6 py-2 rounded-full uppercase tracking-wider hover:brightness-110 transition shadow-md shrink-0 disabled:opacity-50"
+                className="bg-gradient-to-r from-[#EC4899] via-[#E879A8] to-[#BE3979] text-white text-xs font-bold px-6 py-2 rounded-full uppercase tracking-wider hover:brightness-110 transition shadow-md shrink-0 disabled:opacity-50"
               >
                 {isLoading ? "Querying..." : "Track"}
               </button>
@@ -355,17 +361,19 @@ export default function HeroSection() {
             {/* Modal States */}
             {isLoading ? (
               <div className="py-16 text-center space-y-4">
-                <div className="w-10 h-10 border-2 border-[#FFE3AC] border-t-transparent rounded-full animate-spin mx-auto"></div>
-                <p className="text-xs text-[#E5C396]/70 uppercase tracking-widest">
+                <div className="w-10 h-10 border-2 border-[#EC4899] border-t-transparent rounded-full animate-spin mx-auto"></div>
+
+                <p className="text-xs text-[#BE3979]/70 uppercase tracking-widest">
                   Querying live database...
                 </p>
               </div>
             ) : errorMessage ? (
               <div className="py-12 text-center space-y-4">
-                <p className="text-sm text-red-400">{errorMessage}</p>
+                <p className="text-sm text-red-500">{errorMessage}</p>
+
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="bg-[#2A1612] border border-[#E5C396]/30 text-[#FFE3AC] text-xs font-bold px-5 py-2.5 rounded-xl uppercase tracking-wider"
+                  className="bg-[#FCE0EB] border border-[#E879A8]/30 text-[#BE3979] hover:bg-[#EC4899] hover:text-white text-xs font-bold px-5 py-2.5 rounded-xl uppercase tracking-wider transition"
                 >
                   Close & Try Again
                 </button>
@@ -373,21 +381,22 @@ export default function HeroSection() {
             ) : orderDetails ? (
               <>
                 {/* Order Summary Card */}
-                <div className="bg-[#150B08] border border-[#E5C396]/25 rounded-2xl p-4 sm:p-5 mb-8 shadow-inner space-y-3">
-                  <div className="flex justify-between items-center text-xs border-b border-[#E5C396]/10 pb-2">
-                    <span className="font-mono font-bold text-[#FFE3AC]">
+                <div className="bg-[#FDF0F3] border border-[#E879A8]/25 rounded-2xl p-4 sm:p-5 mb-8 shadow-inner space-y-3">
+                  <div className="flex justify-between items-center text-xs border-b border-[#E879A8]/20 pb-2">
+                    <span className="font-mono font-bold text-[#BE3979]">
                       {orderDetails.order_id}
                     </span>
-                    <span className="text-[#E5C396]/80 font-medium">
+
+                    <span className="text-[#333333]/70 font-medium">
                       Delivery:{" "}
-                      <strong className="text-[#FFF5EA]">
+                      <strong className="text-[#333333]">
                         {orderDetails.delivery_date}
                       </strong>
                     </span>
                   </div>
 
                   <div className="flex items-start gap-4 pt-1">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border border-[#E5C396]/40 bg-[#2A1612] overflow-hidden shrink-0 flex items-center justify-center relative shadow-md">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border border-[#E879A8]/40 bg-[#FCE0EB] overflow-hidden shrink-0 flex items-center justify-center relative shadow-md">
                       {orderDetails.item.image_url ? (
                         <img
                           src={orderDetails.item.image_url}
@@ -395,19 +404,21 @@ export default function HeroSection() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="text-2xl text-[#FFE3AC]">🎂</span>
+                        <span className="text-2xl text-[#BE3979]">🎂</span>
                       )}
                     </div>
 
                     <div className="space-y-1 text-left">
-                      <h4 className="text-base font-serif font-bold text-[#FFF5EA]">
+                      <h4 className="text-base font-serif font-bold text-[#333333]">
                         {orderDetails.item.name}
                       </h4>
-                      <p className="text-xs text-[#E5C396]/80 flex items-center gap-1">
+
+                      <p className="text-xs text-[#BE3979]/80 flex items-center gap-1">
                         <span>🎂</span> Size: {orderDetails.item.size}
                       </p>
+
                       {orderDetails.item.note && (
-                        <p className="text-[11px] text-[#E5C396]/60 italic pt-1">
+                        <p className="text-[11px] text-[#333333]/60 italic pt-1">
                           &ldquo;{orderDetails.item.note}&rdquo;
                         </p>
                       )}
@@ -415,47 +426,46 @@ export default function HeroSection() {
                   </div>
                 </div>
 
-                {/* LIVE STEP TIMELINE TRACKER WITH DYNAMIC GREEN CHECKMARKS */}
+                {/* LIVE STEP TIMELINE TRACKER */}
                 <div className="relative my-10 px-2 sm:px-6">
-                  {/* Background Track Line */}
-                  <div className="absolute top-1/2 left-6 right-6 -translate-y-1/2 h-1 bg-[#2A1612] rounded-full z-0" />
+                  <div className="absolute top-1/2 left-6 right-6 -translate-y-1/2 h-1 bg-[#FCE0EB] rounded-full z-0" />
 
-                  {/* Glowing Progress Bar Fill */}
                   <div
-                    className="absolute top-1/2 left-6 -translate-y-1/2 h-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-[#D4A359] rounded-full z-0 transition-all duration-700"
+                    className="absolute top-1/2 left-6 -translate-y-1/2 h-1 bg-gradient-to-r from-[#E879A8] via-[#EC4899] to-[#BE3979] rounded-full z-0 transition-all duration-700"
                     style={{
                       width: `${Math.min(100, Math.max(0, ((currentStepIndex - 1) / 3) * 100))}%`,
                     }}
                   />
 
-                  {/* Steps Grid */}
                   <div className="relative z-10 grid grid-cols-4 text-center">
                     {/* Step 1: Received */}
                     <div className="flex flex-col items-center gap-2">
                       <div
                         className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 flex items-center justify-center transition-all ${
                           currentStepIndex > 1
-                            ? "border-emerald-500 bg-emerald-950/80 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.5)]"
+                            ? "border-[#BE3979] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_15px_rgba(190,57,121,0.2)]"
                             : currentStepIndex === 1
-                              ? "border-[#FFE3AC] bg-[#2A1612] text-[#FFE3AC] shadow-[0_0_15px_rgba(255,227,172,0.4)]"
-                              : "border-[#E5C396]/20 bg-[#150B08] text-[#E5C396]/40"
+                              ? "border-[#EC4899] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_15px_rgba(236,72,153,0.25)]"
+                              : "border-[#E879A8]/20 bg-white text-[#BE3979]/40"
                         }`}
                       >
                         {currentStepIndex > 1 ? (
-                          <span className="text-base font-bold text-emerald-400">
+                          <span className="text-base font-bold text-[#BE3979]">
                             ✓
                           </span>
                         ) : (
                           <span className="text-sm">📞</span>
                         )}
                       </div>
+
                       <div className="space-y-0.5">
                         <p
-                          className={`text-xs font-bold ${currentStepIndex >= 1 ? "text-[#FFF5EA]" : "text-[#E5C396]/40"}`}
+                          className={`text-xs font-bold ${currentStepIndex >= 1 ? "text-[#333333]" : "text-[#BE3979]/40"}`}
                         >
                           Received
                         </p>
-                        <p className="text-[10px] text-[#E5C396]/60 hidden sm:block">
+
+                        <p className="text-[10px] text-[#333333]/50 hidden sm:block">
                           Sent via WhatsApp
                         </p>
                       </div>
@@ -466,28 +476,30 @@ export default function HeroSection() {
                       <div
                         className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 flex items-center justify-center transition-all ${
                           currentStepIndex > 2
-                            ? "border-emerald-500 bg-emerald-950/80 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.5)]"
+                            ? "border-[#BE3979] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_15px_rgba(190,57,121,0.2)]"
                             : currentStepIndex === 2
-                              ? "border-emerald-400 bg-emerald-900/90 text-emerald-300 shadow-[0_0_20px_rgba(52,211,153,0.7)] animate-pulse"
-                              : "border-[#E5C396]/20 bg-[#150B08] text-[#E5C396]/40"
+                              ? "border-[#EC4899] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_20px_rgba(236,72,153,0.3)] animate-pulse"
+                              : "border-[#E879A8]/20 bg-white text-[#BE3979]/40"
                         }`}
                       >
                         {currentStepIndex >= 2 ? (
-                          <span className="text-base font-bold text-emerald-400">
+                          <span className="text-base font-bold text-[#BE3979]">
                             ✓
                           </span>
                         ) : (
                           <span className="text-sm">🛡️</span>
                         )}
                       </div>
+
                       <div className="space-y-0.5">
                         <p
-                          className={`text-xs font-bold ${currentStepIndex >= 2 ? "text-emerald-400" : "text-[#E5C396]/40"}`}
+                          className={`text-xs font-bold ${currentStepIndex >= 2 ? "text-[#BE3979]" : "text-[#BE3979]/40"}`}
                         >
                           Confirmed
                         </p>
+
                         <p
-                          className={`text-[10px] hidden sm:block ${currentStepIndex >= 2 ? "text-emerald-400/80 font-medium" : "text-[#E5C396]/40"}`}
+                          className={`text-[10px] hidden sm:block ${currentStepIndex >= 2 ? "text-[#BE3979]/80 font-medium" : "text-[#BE3979]/40"}`}
                         >
                           Order approved
                         </p>
@@ -499,14 +511,14 @@ export default function HeroSection() {
                       <div
                         className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 flex items-center justify-center transition-all ${
                           currentStepIndex > 3
-                            ? "border-emerald-500 bg-emerald-950/80 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.5)]"
+                            ? "border-[#BE3979] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_15px_rgba(190,57,121,0.2)]"
                             : currentStepIndex === 3
-                              ? "border-amber-500 bg-amber-950/80 text-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.8)] scale-110"
-                              : "border-[#E5C396]/20 bg-[#150B08] text-[#E5C396]/40"
+                              ? "border-[#EC4899] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_25px_rgba(236,72,153,0.3)] scale-110"
+                              : "border-[#E879A8]/20 bg-white text-[#BE3979]/40"
                         }`}
                       >
                         {currentStepIndex > 3 ? (
-                          <span className="text-base font-bold text-emerald-400">
+                          <span className="text-base font-bold text-[#BE3979]">
                             ✓
                           </span>
                         ) : (
@@ -517,13 +529,15 @@ export default function HeroSection() {
                           </span>
                         )}
                       </div>
+
                       <div className="space-y-0.5">
                         <p
-                          className={`text-xs font-bold ${currentStepIndex >= 3 ? "text-amber-400" : "text-[#E5C396]/40"}`}
+                          className={`text-xs font-bold ${currentStepIndex >= 3 ? "text-[#BE3979]" : "text-[#BE3979]/40"}`}
                         >
                           In Oven
                         </p>
-                        <p className="text-[10px] text-[#E5C396]/60 hidden sm:block">
+
+                        <p className="text-[10px] text-[#333333]/50 hidden sm:block">
                           Preparing to bake
                         </p>
                       </div>
@@ -534,25 +548,27 @@ export default function HeroSection() {
                       <div
                         className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 flex items-center justify-center transition-all ${
                           currentStepIndex === 4
-                            ? "border-emerald-400 bg-emerald-900/90 text-emerald-300 shadow-[0_0_25px_rgba(52,211,153,0.8)]"
-                            : "border-[#E5C396]/20 bg-[#150B08] text-[#E5C396]/40"
+                            ? "border-[#BE3979] bg-[#FCE0EB] text-[#BE3979] shadow-[0_0_25px_rgba(190,57,121,0.3)]"
+                            : "border-[#E879A8]/20 bg-white text-[#BE3979]/40"
                         }`}
                       >
                         {currentStepIndex === 4 ? (
-                          <span className="text-base font-bold text-emerald-400">
+                          <span className="text-base font-bold text-[#BE3979]">
                             ✓
                           </span>
                         ) : (
                           <span className="text-sm">🎁</span>
                         )}
                       </div>
+
                       <div className="space-y-0.5">
                         <p
-                          className={`text-xs font-bold ${currentStepIndex === 4 ? "text-emerald-400" : "text-[#E5C396]/40"}`}
+                          className={`text-xs font-bold ${currentStepIndex === 4 ? "text-[#BE3979]" : "text-[#BE3979]/40"}`}
                         >
                           Ready
                         </p>
-                        <p className="text-[10px] text-[#E5C396]/60 hidden sm:block">
+
+                        <p className="text-[10px] text-[#333333]/50 hidden sm:block">
                           Ready for you
                         </p>
                       </div>
@@ -561,22 +577,24 @@ export default function HeroSection() {
                 </div>
 
                 {/* Footer Action */}
-                <div className="pt-4 border-t border-[#E5C396]/15 text-center space-y-2">
-                  <p className="text-xs text-[#E5C396]/70">
+                <div className="pt-4 border-t border-[#E879A8]/20 text-center space-y-2">
+                  <p className="text-xs text-[#333333]/70">
                     Want to add another cake or pastry to your queue?
                   </p>
+
                   <button
                     onClick={() => {
                       setIsModalOpen(false);
                       const catalog =
                         document.getElementById("menu-collection");
+
                       if (catalog) {
                         catalog.scrollIntoView({ behavior: "smooth" });
                       } else {
                         router.push("/");
                       }
                     }}
-                    className="text-xs font-bold text-[#FFE3AC] hover:text-[#FFF5EA] transition-colors inline-flex items-center gap-1.5"
+                    className="text-xs font-bold text-[#BE3979] hover:text-[#EC4899] transition-colors inline-flex items-center gap-1.5"
                   >
                     ← Make Another Order
                   </button>

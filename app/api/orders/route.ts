@@ -12,6 +12,7 @@ async function sendWhatsAppConfirmation(
   trackingCode: string,
 ) {
   const trackingUrl = `https://talipubakery.com/track/${trackingCode}`;
+
   const message = `Hello ${customerName}! 🎂 Thank you for ordering with Talipu Bakery. Your order has been received! Track its progress live here: ${trackingUrl} (Tracking Code: ${trackingCode})`;
 
   try {
@@ -26,6 +27,7 @@ async function sendWhatsAppConfirmation(
     });
 
     const data = await response.json();
+
     if (!response.ok) {
       console.error("Failed to send WhatsApp message:", data);
     }
@@ -37,18 +39,47 @@ async function sendWhatsAppConfirmation(
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { customer_name, phone, product_name, size, price, tracking_code } =
-      body;
 
-    // 1. Insert order into database
+    const {
+      customer_name,
+      phone,
+      delivery_date,
+      product_name,
+      product_id,
+      size,
+      custom_message,
+      price,
+      tracking_code,
+    } = body;
+
+    // Validate required fields
+    if (
+      !customer_name ||
+      !phone ||
+      !delivery_date ||
+      !product_name ||
+      !size ||
+      price == null ||
+      !tracking_code
+    ) {
+      return NextResponse.json(
+        { error: "Please provide all required order details." },
+        { status: 400 },
+      );
+    }
+
+    // Insert order into database
     const { data, error } = await supabase
       .from("orders")
       .insert([
         {
           customer_name,
           phone,
+          delivery_date,
           product_name,
+          product_id,
           size,
+          custom_message,
           price,
           tracking_code,
           status: "Pending",
@@ -58,14 +89,27 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      console.error("Order database insert failed:", error);
+
+      return NextResponse.json(
+        { error: error.message },
+        { status: 400 },
+      );
     }
 
-    // 2. Fire backend WhatsApp notification
+    // Send WhatsApp confirmation after successful insert
     await sendWhatsAppConfirmation(phone, customer_name, tracking_code);
 
-    return NextResponse.json({ success: true, order: data }, { status: 200 });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json(
+      { success: true, order: data },
+      { status: 200 },
+    );
+  } catch (err: unknown) {
+    console.error("Order API error:", err);
+
+    return NextResponse.json(
+      { error: "Something went wrong while processing your order." },
+      { status: 500 },
+    );
   }
 }

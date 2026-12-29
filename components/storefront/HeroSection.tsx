@@ -1,8 +1,11 @@
+
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { Cake, Heart, Truck } from "lucide-react";
 
 interface OrderItem {
   id: string;
@@ -21,11 +24,33 @@ interface OrderTrackerData {
 }
 
 export default function HeroSection() {
-  // Tracking inputs & states
+  // CAKE IMAGE SLIDESHOW
+  const bigCakes = [
+    "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=800&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=800&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1562777717-dc6984f65a63?w=800&q=80&auto=format&fit=crop",
+  ];
+
+  const smallCakes = [
+    "https://images.unsplash.com/photo-1551106652-a5bcf4b29ab6?w=600&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1605807646983-377bc5a76493?w=600&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80&auto=format&fit=crop",
+  ];
+
+  const [n, setN] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setN((s) => (s + 1) % 3);
+    }, 20000);
+
+    return () => clearInterval(id);
+  }, []);
+
+  // TRACKING INPUTS & STATES
   const [heroInputCode, setHeroInputCode] = useState("");
   const [modalInputCode, setModalInputCode] = useState("");
 
-  // Popup Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [orderDetails, setOrderDetails] =
@@ -34,7 +59,7 @@ export default function HeroSection() {
 
   const router = useRouter();
 
-  // Step index mapper matching your database status strings
+  // MAP DATABASE STATUS TO TIMELINE STEP
   const getStepIndex = (status?: string): number => {
     if (!status) return 1;
 
@@ -52,7 +77,9 @@ export default function HeroSection() {
     }
 
     if (
-      ["inoven", "baking", "preparing", "bakinginoven"].includes(cleanStatus)
+      ["inoven", "baking", "preparing", "bakinginoven"].includes(
+        cleanStatus,
+      )
     ) {
       return 3;
     }
@@ -68,7 +95,7 @@ export default function HeroSection() {
     return 1;
   };
 
-  // Database Lookup using your exact schema
+  // FETCH ORDER FROM SUPABASE
   const fetchOrderFromDatabase = async (codeToQuery: string) => {
     const cleanCode = codeToQuery.trim();
 
@@ -76,6 +103,7 @@ export default function HeroSection() {
 
     setIsLoading(true);
     setErrorMessage("");
+    setOrderDetails(null);
 
     try {
       const { data: orderData, error: orderError } = await supabase
@@ -91,7 +119,6 @@ export default function HeroSection() {
           `Order "${cleanCode}" not found. Please check your tracking code.`,
         );
 
-        setOrderDetails(null);
         return;
       }
 
@@ -148,9 +175,9 @@ export default function HeroSection() {
   return (
     <section
       id="top"
-      className="relative isolate min-h-screen w-full flex items-center overflow-hidden"
+      className="relative isolate min-h-screen w-full overflow-hidden bg-[#FDF0F3]"
     >
-      {/* FULL-SCREEN BACKGROUND IMAGE */}
+      {/* FULL-SCREEN BACKGROUND */}
       <div
         className="absolute inset-0 -z-20 bg-cover bg-center bg-no-repeat"
         style={{
@@ -158,48 +185,85 @@ export default function HeroSection() {
         }}
       />
 
-      {/* BLUSH OVERLAY */}
+      {/* BACKGROUND OVERLAY */}
       <div className="absolute inset-0 -z-10 bg-[#FDF0F3]/40" />
 
-      {/* EXTRA GRADIENT FOR TEXT READABILITY */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#FDF0F3]/85 via-[#FDF0F3]/55 to-[#FDF0F3]/20" />
+      {/* READABILITY GRADIENT */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#FDF0F3]/90 via-[#FDF0F3]/65 to-[#FDF0F3]/25" />
+
+      {/* DECORATIVE PINK GLOW */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <div
+          className="absolute -top-20 -right-20 w-[500px] h-[500px] bg-[#EC4899] opacity-[0.10] rounded-full blur-[100px]"
+        />
+        <div
+          className="absolute bottom-0 -left-20 w-[350px] h-[350px] bg-[#E879A8] opacity-[0.10] rounded-full blur-[100px]"
+        />
+      </div>
 
       {/* HERO CONTENT */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pt-32 pb-16">
-        <div className="max-w-2xl space-y-7 text-center lg:text-left">
-          {/* MAIN HEADING */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif font-bold text-[#333333] leading-tight">
-            Handcrafted
+      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-16 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+
+        {/* LEFT SIDE - TEXT AND ACTIONS */}
+        <div className="relative z-10">
+
+          <h1 className="font-serif text-[#333333] text-[44px] sm:text-[52px] md:text-[60px] leading-[0.95] font-bold">
+            Cakes for Every
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EC4899] via-[#E879A8] to-[#BE3979]">
-              Luxury Confections
+              Occasion
             </span>
           </h1>
 
-          {/* DESCRIPTION */}
-          <p className="text-sm sm:text-base text-[#333333]/85 font-light max-w-lg mx-auto lg:mx-0 leading-relaxed">
-           Browse our collection of cakes and baked treats, choose what you like, and customize your order to suit your occasion. Select your preferred date and delivery time, then place your order. We’ll prepare it fresh and deliver it to your door. You can also track your order on this page using your tracking code
+          <p className="text-[#333333]/85 text-sm sm:text-base leading-7 mt-5 max-w-[460px]">
+            Handcrafted cakes for weddings, birthdays, anniversaries and
+            celebrations — made fresh in Lilongwe with love, buttercream,
+            and elegance.
           </p>
 
-        
+          {/* MAIN ACTION BUTTONS */}
+          <div className="mt-7 flex flex-col gap-3 max-w-[380px]">
+
+            {/* WHATSAPP BUTTON */}
+            <a
+              href="https://wa.me/265880808334"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#22C55E] hover:bg-[#16A34A] text-white font-bold py-4 rounded-xl text-center flex items-center justify-center gap-2 shadow-lg transition-all hover:-translate-y-0.5"
+            >
+              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white">
+                <path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.59 2 2.17 6.42 2.17 11.86c0 1.74.45 3.43 1.31 4.92L2 22l5.38-1.41a9.84 9.84 0 0 0 4.65 1.18h0c5.44 0 9.86-4.42 9.86-9.86a9.77 9.77 0 0 0-2.84-6.99Zm-7.02 15.1h0a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.2.84.85-3.12-.2-.32a8.18 8.18 0 0 1-1.26-4.42c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.25 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.22-.08-.39-.12-.55.12-.17.25-.63.81-.77.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.01-.38.11-.51.1-.1.25-.26.37-.39.12-.13.17-.22.25-.37.08-.14.04-.27-.02-.39-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.42h-.47c-.17 0-.39.06-.6.27-.2.21-.79.77-.79 1.88s.81 2.18.92 2.33c.11.14 1.6 2.44 3.87 3.42.54.23.96.37 1.29.48.54.17 1.03.15 1.42.09.43-.06 1.47-.6 1.68-1.18.2-.58.2-1.08.14-1.18-.06-.1-.22-.16-.47-.28Z" />
+              </svg>
+              WhatsApp: Book Now
+            </a>
+
+            {/* MENU BUTTON */}
+            <Link
+              href="#menu"
+              className="bg-white/90 backdrop-blur-md border-2 border-[#E879A8] text-[#BE3979] font-bold py-4 rounded-xl text-center shadow-sm hover:bg-[#FCE0EB] transition-all block"
+            >
+              View Menu & Flavours
+            </Link>
+          </div>
 
           {/* ORDER TRACKING BOX */}
-          <div className="pt-3 max-w-md mx-auto lg:mx-0">
-            <div className="bg-white/85 backdrop-blur-xl border border-white/80 p-5 rounded-2xl shadow-xl shadow-pink-900/10 space-y-3 text-left">
+          <div className="mt-6 max-w-[380px]">
+            <div className="bg-white/85 backdrop-blur-xl border border-white/90 p-5 rounded-2xl shadow-xl shadow-pink-900/10 space-y-3">
+
               <div className="flex justify-between items-center gap-3">
-                <span className="text-xs font-semibold text-[#BE3979] tracking-wider">
+                <span className="text-xs font-bold text-[#BE3979] tracking-wider">
                   Already placed an order?
                 </span>
 
                 <span className="text-[10px] text-[#333333]/60">
-                  Live status lookup
+                  Order tracking
                 </span>
               </div>
 
               <form onSubmit={handleHeroSubmit} className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Enter order code (e.g. BAKE-3275)"
+                  placeholder="Enter your order code"
                   value={heroInputCode}
                   onChange={(e) => setHeroInputCode(e.target.value)}
                   className="min-w-0 flex-1 bg-[#FDF0F3]/80 border border-[#EC4899]/25 text-[#333333] text-xs px-3 py-3 rounded-xl focus:outline-none focus:border-[#EC4899] placeholder:text-[#333333]/40"
@@ -215,13 +279,102 @@ export default function HeroSection() {
               </form>
             </div>
           </div>
+
+          {/* THREE FEATURE ICONS */}
+          <div className="grid grid-cols-3 gap-4 sm:gap-5 mt-10 max-w-[460px] text-center">
+  <div>
+    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#EC4899] rounded-full mx-auto flex items-center justify-center text-white shadow-lg shadow-pink-500/20">
+      <Cake size={25} strokeWidth={1.8} />
+    </div>
+
+    <p className="font-bold text-xs sm:text-[13px] mt-3 text-[#333333]">
+      Custom Designs
+    </p>
+
+    <p className="text-[10px] sm:text-[11px] text-[#333333]/70 mt-1">
+      Tailored to your vision
+    </p>
+  </div>
+
+  <div>
+    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#EC4899] rounded-full mx-auto flex items-center justify-center text-white shadow-lg shadow-pink-500/20">
+      <Heart size={25} strokeWidth={1.8} />
+    </div>
+
+    <p className="font-bold text-xs sm:text-[13px] mt-3 text-[#333333]">
+      Fresh Daily
+    </p>
+
+    <p className="text-[10px] sm:text-[11px] text-[#333333]/70 mt-1">
+      Baked with quality
+    </p>
+  </div>
+
+  <div>
+    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#EC4899] rounded-full mx-auto flex items-center justify-center text-white shadow-lg shadow-pink-500/20">
+      <Truck size={25} strokeWidth={1.8} />
+    </div>
+
+    <p className="font-bold text-xs sm:text-[13px] mt-3 text-[#333333]">
+      Local Delivery
+    </p>
+
+    <p className="text-[10px] sm:text-[11px] text-[#333333]/70 mt-1">
+      Across Lilongwe
+    </p>
+  </div>
+</div>
         </div>
+
+        {/* RIGHT SIDE - CHANGING CAKE IMAGES */}
+        <div className="relative h-[420px] sm:h-[560px] w-full max-w-[580px] mx-auto lg:ml-auto">
+
+          {/* LARGE IMAGE */}
+          <div className="absolute left-2 top-0 w-[68%] h-[80%] rounded-[28px] overflow-hidden shadow-2xl bg-white border-4 border-white/80">
+            <img
+              src={bigCakes[n]}
+              alt="Handcrafted Talipu cake"
+              className="w-full h-full object-cover transition-all duration-1000"
+            />
+          </div>
+
+          {/* SMALL IMAGE */}
+          <div className="absolute right-0 bottom-8 w-[50%] h-[48%] rounded-[24px] overflow-hidden shadow-2xl border-[6px] border-white">
+            <img
+              src={smallCakes[n]}
+              alt="Talipu baked treats"
+              className="w-full h-full object-cover transition-all duration-1000"
+            />
+          </div>
+
+{/* ORDERING PROCESS LABEL */}
+<div className="absolute left-0 bottom-0 bg-white/90 backdrop-blur-md border border-[#E879A8]/30 rounded-xl px-5 py-3 shadow-lg animate-[float_3s_ease-in-out_infinite]">
+  <p className="text-[10px] uppercase tracking-[0.2em] text-[#BE3979] font-bold">
+    How to Order
+  </p>
+
+  <p className="text-[#333333] text-base sm:text-lg font-extrabold tracking-tight">
+    Choose. Customize. Enjoy.
+  </p>
+
+  <p className="text-[11px] text-[#333333]/70 mt-1">
+    Pick your cake, place your order, and we'll handle the rest.
+  </p>
+</div>
+        </div>  
       </div>
 
-      {/* TRACKING POPUP MODAL */}
+      {/* BOTTOM STRIP */}
+      <div className="relative z-10 bg-[#FCE0EB]/90 backdrop-blur-md text-center text-[11px] sm:text-xs py-3 px-4 text-[#BE3979] font-medium border-t border-[#E879A8]/20">
+        Freshly handcrafted cakes and treats in Lilongwe.
+      </div>
+
+      {/* ORDER TRACKING MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-300">
+
           <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-gradient-to-b from-white to-[#FDF0F3] border border-[#EC4899]/30 rounded-3xl p-6 sm:p-8 shadow-[0_0_60px_rgba(0,0,0,0.25)] text-[#333333]">
+
             {/* CLOSE BUTTON */}
             <button
               onClick={() => setIsModalOpen(false)}
@@ -258,7 +411,7 @@ export default function HeroSection() {
             >
               <input
                 type="text"
-                placeholder="Enter another code (e.g. BAKE-3275)..."
+                placeholder="Enter another order code..."
                 value={modalInputCode}
                 onChange={(e) => setModalInputCode(e.target.value)}
                 className="w-full min-w-0 bg-transparent text-xs font-mono text-[#BE3979] tracking-wider focus:outline-none placeholder-[#BE3979]/40"
@@ -299,6 +452,7 @@ export default function HeroSection() {
               <>
                 {/* ORDER SUMMARY */}
                 <div className="bg-white border border-[#EC4899]/25 rounded-2xl p-4 sm:p-5 mb-8 shadow-inner space-y-3">
+
                   <div className="flex justify-between items-center gap-3 text-xs border-b border-[#EC4899]/10 pb-2">
                     <span className="font-mono font-bold text-[#BE3979]">
                       {orderDetails.order_id}
@@ -321,7 +475,9 @@ export default function HeroSection() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="text-2xl text-[#EC4899]">🎂</span>
+                        <span className="text-2xl text-[#EC4899]">
+                          🎂
+                        </span>
                       )}
                     </div>
 
@@ -345,6 +501,7 @@ export default function HeroSection() {
 
                 {/* ORDER PROGRESS TIMELINE */}
                 <div className="relative my-10 px-2 sm:px-6">
+
                   <div className="absolute top-1/2 left-6 right-6 -translate-y-1/2 h-1 bg-[#F3D8E3] rounded-full z-0" />
 
                   <div
@@ -355,6 +512,7 @@ export default function HeroSection() {
                   />
 
                   <div className="relative z-10 grid grid-cols-4 text-center">
+
                     {/* RECEIVED */}
                     <div className="flex flex-col items-center gap-2">
                       <div
@@ -403,23 +561,19 @@ export default function HeroSection() {
                       </div>
 
                       <div className="space-y-0.5">
-                        <p
-                          className={`text-xs font-bold ${
-                            currentStepIndex >= 2
-                              ? "text-[#EC4899]"
-                              : "text-[#333333]/40"
-                          }`}
-                        >
+                        <p className={`text-xs font-bold ${
+                          currentStepIndex >= 2
+                            ? "text-[#EC4899]"
+                            : "text-[#333333]/40"
+                        }`}>
                           Confirmed
                         </p>
 
-                        <p
-                          className={`text-[10px] hidden sm:block ${
-                            currentStepIndex >= 2
-                              ? "text-[#EC4899]/80 font-medium"
-                              : "text-[#333333]/40"
-                          }`}
-                        >
+                        <p className={`text-[10px] hidden sm:block ${
+                          currentStepIndex >= 2
+                            ? "text-[#EC4899]/80 font-medium"
+                            : "text-[#333333]/40"
+                        }`}>
                           Order approved
                         </p>
                       </div>
@@ -439,24 +593,20 @@ export default function HeroSection() {
                             ✓
                           </span>
                         ) : (
-                          <span
-                            className={`text-base ${
-                              currentStepIndex === 3 ? "animate-bounce" : ""
-                            }`}
-                          >
+                          <span className={`text-base ${
+                            currentStepIndex === 3 ? "animate-bounce" : ""
+                          }`}>
                             🔥
                           </span>
                         )}
                       </div>
 
                       <div className="space-y-0.5">
-                        <p
-                          className={`text-xs font-bold ${
-                            currentStepIndex >= 3
-                              ? "text-[#EC4899]"
-                              : "text-[#333333]/40"
-                          }`}
-                        >
+                        <p className={`text-xs font-bold ${
+                          currentStepIndex >= 3
+                            ? "text-[#EC4899]"
+                            : "text-[#333333]/40"
+                        }`}>
                           In Oven
                         </p>
 
@@ -485,13 +635,11 @@ export default function HeroSection() {
                       </div>
 
                       <div className="space-y-0.5">
-                        <p
-                          className={`text-xs font-bold ${
-                            currentStepIndex === 4
-                              ? "text-[#EC4899]"
-                              : "text-[#333333]/40"
-                          }`}
-                        >
+                        <p className={`text-xs font-bold ${
+                          currentStepIndex === 4
+                            ? "text-[#EC4899]"
+                            : "text-[#333333]/40"
+                        }`}>
                           Ready
                         </p>
 
