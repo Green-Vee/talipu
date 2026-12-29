@@ -239,7 +239,7 @@ export default function HeroSection() {
 
             {/* MENU BUTTON */}
             <Link
-              href="#menu"
+              href="#products"
               className="bg-white/90 backdrop-blur-md border-2 border-[#E879A8] text-[#BE3979] font-bold py-4 rounded-xl text-center shadow-sm hover:bg-[#FCE0EB] transition-all block"
             >
               Place Your Order
