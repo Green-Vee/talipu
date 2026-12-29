@@ -100,7 +100,7 @@ export default function OrderModal({
       window.open(`https://wa.me/265888216159?text=${whatsappText}`, "_blank");
 
       handleCloseAndReset();
-      router.push("/track");
+      router.push("/");
     } catch (err: unknown) {
       console.error("Unexpected submission error:", err);
       setErrorMessage("Something went wrong. Please check your connection.");
